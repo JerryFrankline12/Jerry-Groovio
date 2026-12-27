@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>GROOVIO - Music Lives Here</title>
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== LOGIN / SIGN UP (opens first) ===== -->
+  <section id="auth" class="auth" hidden>
+    <h1 class="logo">GROOVIO</h1>
+    <p class="tagline">Music Lives Here</p>
+
+    <div class="tabs">
+      <button type="button" id="tabSignup" class="tab active">Create account</button>
+      <button type="button" id="tabLogin" class="tab">Log in</button>
+    </div>
+
+    <form id="signupForm" class="form" novalidate>
+      <input name="fullname" placeholder="Full name" autocomplete="name">
+      <input name="username" placeholder="Username" autocapitalize="none" autocomplete="username">
+      <input name="email" type="email" placeholder="Email" autocomplete="email">
+      <input name="password" type="password" placeholder="Password (6+ characters)" autocomplete="new-password">
+      <select name="role">
+        <option value="">Choose your role</option>
+        <option>Singer</option>
+        <option>Drummer</option>
+        <option>Guitarist</option>
+        <option>DJ/Producer</option>
+        <option>Pianist</option>
+        <option>Dancer</option>
+      </select>
+      <p class="error" id="signupError" role="alert"></p>
+      <button type="submit" class="btn">Create account</button>
+    </form>
+
+    <form id="loginForm" class="form" novalidate hidden>
+      <input name="login" placeholder="Email or username" autocapitalize="none" autocomplete="username">
+      <input name="password" type="password" placeholder="Password" autocomplete="current-password">
+      <p class="error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn">Log in</button>
+    </form>
+  </section>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" hidden>
+
+    <header class="topbar">
+      <h1 class="logo small">GROOVIO</h1>
+    </header>
+
+    <main>
+      <!-- HOME: app.js fills stories and feed -->
+      <section id="page-home" class="page">
+        <div id="stories" class="stories"></div>
+        <div id="feed" class="feed"></div>
+      </section>
+
+      <!-- EXPLORE -->
+      <section id="page-explore" class="page" hidden>
+        <input id="searchInput" class="search" type="search" placeholder="Search artists">
+        <div id="chips" class="chips">
+          <button type="button" class="chip active" data-filter="All">All</button>
+          <button type="button" class="chip" data-filter="Drummer">Drummers</button>
+          <button type="button" class="chip" data-filter="Guitarist">Guitarists</button>
+          <button type="button" class="chip" data-filter="DJ/Producer">DJs</button>
+          <button type="button" class="chip" data-filter="Singer">Singers</button>
+          <button type="button" class="chip" data-filter="Pianist">Pianists</button>
+          <button type="button" class="chip" data-filter="Dancer">Dancers</button>
+          <button type="button" class="chip" data-filter="LIVE">LIVE</button>
+        </div>
+        <div id="artistList" class="artist-list"></div>
+      </section>
+
+      <!-- REELS -->
+      <section id="page-reels" class="page reels-page" hidden>
+        <div id="reels" class="reels"></div>
+      </section>
+
+      <!-- CREATE -->
+      <section id="page-create" class="page" hidden>
+        <h2>New post</h2>
+        <label class="upload-box" for="fileInput">
+          Tap to choose a video, photo or audio
+        </label>
+        <input id="fileInput" type="file" accept="video/*,image/*,audio/*" hidden>
+        <div id="preview" class="preview"></div>
+        <textarea id="caption" maxlength="300" rows="3" placeholder="Write a caption"></textarea>
+        <p class="error" id="createError" role="alert"></p>
+        <button type="button" id="publishBtn" class="btn">Publish</button>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="page-profile" class="page" hidden>
+        <div class="profile-head">
+          <div id="profileAvatar" class="avatar big"></div>
+          <div class="stats">
+            <div><b id="postCount">0</b><span>Posts</span></div>
+            <div><b id="followerCount">0</b><span>Followers</span></div>
+            <div><b id="followingCount">0</b><span>Following</span></div>
+          </div>
+        </div>
+        <h2 id="profileName"></h2>
+        <p id="profileUsername" class="muted"></p>
+        <p id="profileRole" class="role"></p>
+        <p id="profileBio"></p>
+        <div class="row">
+          <button type="button" id="editProfileBtn" class="btn outline">Edit profile</button>
+          <button type="button" id="logoutBtn" class="btn outline">Log out</button>
+        </div>
+        <div id="profileGrid" class="grid"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-page="home"><span>🏠</span>Home</button>
+      <button type="button" class="nav-btn" data-page="explore"><span>🔍</span>Explore</button>
+      <button type="button" class="nav-btn create" data-page="create" aria-label="Create">+</button>
+      <button type="button" class="nav-btn" data-page="reels"><span>🎬</span>Reels</button>
+      <button type="button" class="nav-btn" data-page="profile"><span>👤</span>Profile</button>
+    </nav>
+  </div>
+
+  <!-- ===== COMMENTS BOX ===== -->
+  <div id="commentModal" class="modal" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Comments</h3>
+        <button type="button" class="close" data-close="commentModal" aria-label="Close">✕</button>
+      </div>
+      <div id="commentList" class="comment-list"></div>
+      <form id="commentForm" class="row">
+        <input id="commentInput" maxlength="200" placeholder="Add a comment" autocomplete="off">
+        <button type="submit" class="btn">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== EDIT PROFILE ===== -->
+  <div id="editModal" class="modal" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Edit profile</h3>
+        <button type="button" class="close" data-close="editModal" aria-label="Close">✕</button>
+      </div>
+      <form id="editForm" class="form" novalidate>
+        <input name="fullname" placeholder="Full name">
+        <input name="username" placeholder="Username" autocapitalize="none">
+        <select name="role">
+          <option>Singer</option>
+          <option>Drummer</option>
+          <option>Guitarist</option>
+          <option>DJ/Producer</option>
+          <option>Pianist</option>
+          <option>Dancer</option>
+        </select>
+        <textarea name="bio" maxlength="150" rows="3" placeholder="Bio"></textarea>
+        <p class="error" id="editError" role="alert"></p>
+        <button type="submit" class="btn">Save changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== VIEW A STORY OR POST ===== -->
+  <div id="viewModal" class="modal" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="viewTitle"></h3>
+        <button type="button" class="close" data-close="viewModal" aria-label="Close">✕</button>
+      </div>
+      <div id="viewBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== DELETE CONFIRMATION ===== -->
+  <div id="confirmModal" class="modal" hidden>
+    <div class="sheet">
+      <h3>Delete this post?</h3>
+      <p class="muted">This can't be undone.</p>
+      <div class="row">
+        <button type="button" class="btn outline" data-close="confirmModal">Keep post</button>
+        <button type="button" id="confirmDelete" class="btn danger">Delete post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small pop-up messages -->
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
